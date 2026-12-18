@@ -23299,6 +23299,170 @@
       ]
     },
     {
+      "name": "core_record_metadata",
+      "covers": "Channel names in file order and dataset provenance.",
+      "schema": "neuroschema.schema.json",
+      "instance": {
+        "schema_version": "0.8.1",
+        "doc_type": "record",
+        "dataset": "xx099999",
+        "bids_relpath": "sub-01/eeg/sub-01_task-rest_eeg.edf",
+        "modality": "EEG",
+        "signal_summary": {
+          "nchans": 2,
+          "channel_names": ["Fz", "Cz"]
+        },
+        "provenance": {
+          "version": "1.0.0",
+          "source_commit": "0123456789abcdef0123456789abcdef01234567"
+        }
+      },
+      "valid": true,
+      "errors": []
+    },
+    {
+      "name": "core_record_metadata_null",
+      "covers": "A record whose channel names and dataset provenance are unknown.",
+      "schema": "neuroschema.schema.json",
+      "instance": {
+        "schema_version": "0.8.1",
+        "doc_type": "record",
+        "dataset": "xx099999",
+        "bids_relpath": "sub-01/eeg/sub-01_task-rest_eeg.edf",
+        "modality": "EEG",
+        "signal_summary": {
+          "nchans": 2,
+          "channel_names": null
+        },
+        "provenance": {
+          "version": null,
+          "source_commit": null
+        }
+      },
+      "valid": true,
+      "errors": []
+    },
+    {
+      "name": "core_record_empty_name",
+      "covers": "An empty channel name.",
+      "schema": "neuroschema.schema.json",
+      "instance": {
+        "schema_version": "0.8.1",
+        "doc_type": "record",
+        "dataset": "xx099999",
+        "bids_relpath": "sub-01/eeg/sub-01_task-rest_eeg.edf",
+        "modality": "EEG",
+        "signal_summary": {
+          "nchans": 2,
+          "channel_names": [""]
+        },
+        "provenance": {
+          "version": "1.0.0",
+          "source_commit": "0123456789abcdef0123456789abcdef01234567"
+        }
+      },
+      "valid": false,
+      "errors": [
+        ["minLength", "signal_summary/channel_names/0"]
+      ]
+    },
+    {
+      "name": "core_record_version_prefix",
+      "covers": "A dataset version with a v prefix.",
+      "schema": "neuroschema.schema.json",
+      "instance": {
+        "schema_version": "0.8.1",
+        "doc_type": "record",
+        "dataset": "xx099999",
+        "bids_relpath": "sub-01/eeg/sub-01_task-rest_eeg.edf",
+        "modality": "EEG",
+        "signal_summary": {
+          "nchans": 2,
+          "channel_names": ["Fz", "Cz"]
+        },
+        "provenance": {
+          "version": "v1.0.0",
+          "source_commit": "0123456789abcdef0123456789abcdef01234567"
+        }
+      },
+      "valid": false,
+      "errors": [
+        ["pattern", "provenance/version"]
+      ]
+    },
+    {
+      "name": "core_record_version_newline",
+      "covers": "A dataset version ending in a newline.",
+      "schema": "neuroschema.schema.json",
+      "instance": {
+        "schema_version": "0.8.1",
+        "doc_type": "record",
+        "dataset": "xx099999",
+        "bids_relpath": "sub-01/eeg/sub-01_task-rest_eeg.edf",
+        "modality": "EEG",
+        "signal_summary": {
+          "nchans": 2,
+          "channel_names": ["Fz", "Cz"]
+        },
+        "provenance": {
+          "version": "1.0.0\n",
+          "source_commit": "0123456789abcdef0123456789abcdef01234567"
+        }
+      },
+      "valid": false,
+      "errors": [
+        ["pattern", "provenance/version"]
+      ]
+    },
+    {
+      "name": "core_record_short_commit",
+      "covers": "A 39-character source commit.",
+      "schema": "neuroschema.schema.json",
+      "instance": {
+        "schema_version": "0.8.1",
+        "doc_type": "record",
+        "dataset": "xx099999",
+        "bids_relpath": "sub-01/eeg/sub-01_task-rest_eeg.edf",
+        "modality": "EEG",
+        "signal_summary": {
+          "nchans": 2,
+          "channel_names": ["Fz", "Cz"]
+        },
+        "provenance": {
+          "version": "1.0.0",
+          "source_commit": "0123456789abcdef0123456789abcdef0123456"
+        }
+      },
+      "valid": false,
+      "errors": [
+        ["pattern", "provenance/source_commit"]
+      ]
+    },
+    {
+      "name": "core_record_commit_newline",
+      "covers": "A source commit ending in a newline.",
+      "schema": "neuroschema.schema.json",
+      "instance": {
+        "schema_version": "0.8.1",
+        "doc_type": "record",
+        "dataset": "xx099999",
+        "bids_relpath": "sub-01/eeg/sub-01_task-rest_eeg.edf",
+        "modality": "EEG",
+        "signal_summary": {
+          "nchans": 2,
+          "channel_names": ["Fz", "Cz"]
+        },
+        "provenance": {
+          "version": "1.0.0",
+          "source_commit": "0123456789abcdef0123456789abcdef01234567\n"
+        }
+      },
+      "valid": false,
+      "errors": [
+        ["pattern", "provenance/source_commit"]
+      ]
+    },
+    {
       "name": "content_count_2_53_minus_1",
       "covers": "A count of 2^53 - 1, the largest every parser reads exactly.",
       "schema": "content.nemar.histogram.v1.schema.json",

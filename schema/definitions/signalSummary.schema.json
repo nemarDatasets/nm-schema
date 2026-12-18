@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/nemarOrg/neuroschema/v0.8.0/schema/definitions/signalSummary.schema.json",
+  "$id": "https://raw.githubusercontent.com/nemarOrg/neuroschema/v0.8.1/schema/definitions/signalSummary.schema.json",
   "title": "Signal Summary",
-  "description": "Summary of the recording signal properties. Keeps only aggregate info in core; per-channel details go in extensions. Signal properties that follow BIDS inheritance (sampling_frequency, reference, power_line_frequency) are in inheritable.schema.json instead.",
+  "description": "Summary of the recording signal properties, including channel names in file order. Further per-channel details go in extensions. Signal properties that follow BIDS inheritance (sampling_frequency, reference, power_line_frequency) are in inheritable.schema.json instead.",
   "type": "object",
   "properties": {
     "nchans": {
@@ -25,6 +25,11 @@
       "type": ["object", "null"],
       "description": "Count of channels by type (e.g., {'EEG': 64, 'EOG': 2, 'ECG': 1}).",
       "additionalProperties": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 }
+    },
+    "channel_names": {
+      "type": ["array", "null"],
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Channel names of the recording in file order (the name column of its channels.tsv), or null when unknown."
     }
   },
   "additionalProperties": false

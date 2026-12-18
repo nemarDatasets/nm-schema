@@ -611,6 +611,57 @@ class TestFileValidation:
         assert errors == [], [e.message for e in errors]
 
 
+# ── Record Metadata Tests ───────────────────────────────────────────────
+
+
+class TestRecordMetadata:
+    @pytest.fixture
+    def record(self):
+        record = json.loads((EXAMPLES_DIR / "record-quality-axes.json").read_text())
+        del record["signal_summary"]["channel_names"]
+        del record["provenance"]["version"]
+        del record["provenance"]["source_commit"]
+        return record
+
+    def test_record_metadata_validates(self, record):
+        record["signal_summary"]["channel_names"] = ["Fz", "Cz"]
+        record["provenance"].update(
+            version="1.2.0",
+            source_commit="0123456789abcdef0123456789abcdef01234567",
+        )
+        assert validate_document(record) == []
+
+    def test_null_record_metadata_validates(self, record):
+        record["signal_summary"]["channel_names"] = None
+        record["provenance"].update(version=None, source_commit=None)
+        assert validate_document(record) == []
+
+    def test_channel_names_and_count_validate_independently(self, record):
+        record["signal_summary"].update(nchans=1, channel_names=["Fz", "Cz"])
+        assert validate_document(record) == []
+
+    @pytest.mark.parametrize(
+        ("group", "field", "value", "suffix", "keyword"),
+        [
+            ("signal_summary", "channel_names", [""], (0,), "minLength"),
+            ("signal_summary", "channel_names", [1], (0,), "type"),
+            ("provenance", "version", "v1.2.0", (), "pattern"),
+            ("provenance", "version", "1.2.0\n", (), "pattern"),
+            ("provenance", "source_commit", "a" * 39, (), "pattern"),
+            ("provenance", "source_commit", "A" * 40, (), "pattern"),
+            ("provenance", "source_commit", "a" * 40 + "\n", (), "pattern"),
+        ],
+    )
+    def test_rejects_invalid_record_metadata(
+        self, record, group, field, value, suffix, keyword
+    ):
+        record[group][field] = value
+        errors = validate_document(record)
+        assert [(tuple(error.absolute_path), error.validator) for error in errors] == [
+            ((group, field, *suffix), keyword)
+        ]
+
+
 # ── Schema Integrity Tests ───────────────────────────────────────────────
 
 

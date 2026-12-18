@@ -1,6 +1,6 @@
 # EEGDash Adapter Mapping
 
-Maps fields between the current EEGDash MongoDB documents and neuroschema v0.2.0.
+Maps fields between EEGDash MongoDB documents and neuroschema.
 
 ## Record-Level Mapping (EEGDash -> Neuroschema)
 
@@ -19,7 +19,7 @@ Maps fields between the current EEGDash MongoDB documents and neuroschema v0.2.0
 | `nchans` | `signal_summary.nchans` | Stays in summary |
 | `ntimes` | `signal_summary.ntimes` | Stays in summary |
 | `channel_types` | `extensions.rawDetail.channel_types` | Moved to extension |
-| `channel_names` | `extensions.rawDetail.channel_names` | Moved to extension |
+| `channel_names` | `signal_summary.channel_names` | Core since 0.8.1. `extensions.rawDetail.channel_names` remains valid for documents written before 0.8.1. |
 | `channel_tsv` | `extensions.rawDetail.channel_tsv` | Moved to extension |
 | `eeg_json` | `extensions.rawDetail.eeg_json` | Moved to extension |
 | `participant_tsv` | `extensions.rawDetail.participant_tsv` | Moved to extension |
@@ -41,6 +41,16 @@ Fields added to neuroschema that have no direct EEGDash source:
 | `signal_properties.recording_type` | `eeg_json.RecordingType` | Extract from sidecar |
 | `signal_summary.recording_duration` | `eeg_json.RecordingDuration` | Extract from sidecar |
 | `signal_summary.channel_type_counts` | Computed from `channel_types` | Count by type |
+
+## Optional Core Record Fields in 0.8.1
+
+| Neuroschema Path | Source | Notes |
+|---|---|---|
+| `signal_summary.channel_names` | `name` column of the recording's `channels.tsv` | Non-empty strings in file order, or `null` when unknown. Readers may compare the array length with `nchans`. The schema accepts the two independently. |
+| `provenance.version` | Dataset version at read time | Bare `MAJOR.MINOR.PATCH`, or `null` when unknown. |
+| `provenance.source_commit` | Dataset repository revision at read time | Full 40-character lowercase hexadecimal commit hash, or `null` when unknown. |
+
+Readers prefer `signal_summary.channel_names` when both paths are present.
 
 ## EEGDash Extension Fields
 
@@ -64,7 +74,7 @@ Fields specific to the EEGDash dashboard that live in `extensions.eegdash`:
 
 1. Read existing MongoDB document
 2. Map flat fields to nested neuroschema structure
-3. Move per-channel arrays to `extensions.rawDetail`
+3. Move per-channel arrays other than `channel_names` to `extensions.rawDetail`
 4. Extract signal properties from `eeg_json` sidecar
 5. Compute `channel_type_counts` from `channel_types` array
 6. Parse `bids_relpath` for datatype, suffix, file_extension

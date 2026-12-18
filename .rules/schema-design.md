@@ -4,7 +4,9 @@
 
 1. **Core is frozen**: Once a field is added to `schema/core/`, changing it in a breaking way is costly for every consumer; see Versioning below for what counts as breaking and how it is versioned.
 
-2. **Summaries over arrays**: The core stores aggregate summaries (counts, ranges, type distributions) rather than per-element arrays. Per-channel arrays like `channel_names` and `channel_types` belong in `extensions/rawDetail`.
+2. **Summaries over arrays**: The core generally stores aggregate summaries (counts, ranges, type distributions).
+   Since 0.8.1, `signal_summary.channel_names` is a core exception because ordered channel names describe recordings across archives.
+   Per-channel details such as `channel_types`, `channel_tsv`, and sidecar content belong in `extensions.rawDetail`.
 
 3. **Extensions are namespaced**: Each project gets its own namespace under `extensions/`. New namespaces require a MINOR version bump and an entry in `extensionsContainer.schema.json`.
 
@@ -20,7 +22,7 @@
   `dataQuality` carries the views a browser draws, and the three quality namespaces carry the states a quality page shows, so a member no schema checks is refused rather than carried along.
   `test_data_quality_is_closed_everywhere` (in `tests/test_processing_extensions.py`) holds `dataQuality`, and `test_each_namespace_is_closed_everywhere` (in `tests/test_quality_namespaces.py`) holds the other three.
 - Extension schemas live in `schema/extensions/`.
-- Every schema file's `$id` is the absolute URI `https://raw.githubusercontent.com/nemarOrg/neuroschema/v0.8.0/schema/` plus its path under `schema/` (`neuroschema.validate.SCHEMA_BASE`), so a relative `$ref` resolves by RFC 3986 in every engine, ajv included. The `$id` is an identifier: the validator loads every file from `schema/` and never fetches one.
+- Every schema file's `$id` is the absolute URI `https://raw.githubusercontent.com/nemarOrg/neuroschema/v<release>/schema/` (the value of `neuroschema.validate.SCHEMA_BASE`) plus its path under `schema/`, so a relative `$ref` resolves by RFC 3986 in every engine, ajv included. The `$id` is an identifier: the validator loads every file from `schema/` and never fetches one.
 - Extensions can reference definitions from `schema/definitions/`.
 - Objects nested inside an extension may be closed (`additionalProperties: false`); only the namespace root must stay open (the closed namespaces aside).
 - Never declare `$id` below a file's root: vendoring rewrites only root `$id`s, and the validator's store maps only root `$id`s.

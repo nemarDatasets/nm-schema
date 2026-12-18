@@ -5,6 +5,21 @@ While the schema is pre-1.0, a MINOR bump marks a breaking change or a new exten
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-18
+
+Records can describe their channel names and the dataset revision they came from (nemarOrg/nemar-cli#3155).
+All three fields are optional and nullable, so records written for 0.8.0 remain valid.
+
+### Added
+
+- `signal_summary.channel_names` carries non-empty channel names in recording file order.
+- `provenance.version` carries the dataset version as `MAJOR.MINOR.PATCH`.
+- `provenance.source_commit` carries the dataset repository's full 40-character lowercase hexadecimal commit hash.
+
+### Documentation
+
+- The EEGDash adapter mapping documents the core channel names field and how readers handle older records with names in `extensions.rawDetail`.
+
 ## [0.8.0] - 2026-11-28
 
 The signal axis members of `dataQuality` and `qualityMetric`, and the removal announced in 0.7.0 (nemarOrg/neuroschema#42, part of nemarOrg/nemar-cli#2524).
