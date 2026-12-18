@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/nemarOrg/neuroschema/v0.8.0/schema/definitions/recordProvenance.schema.json",
+  "$id": "https://raw.githubusercontent.com/nemarOrg/neuroschema/v0.8.1/schema/definitions/recordProvenance.schema.json",
   "title": "Record Provenance",
-  "description": "Record-level timestamps tracking when a record was digested, created, and last modified.",
+  "description": "Record-level timestamps and the dataset version and source commit the record was read from.",
   "type": "object",
   "properties": {
     "digested_at": {
@@ -19,6 +19,16 @@
       "type": ["string", "null"],
       "description": "ISO 8601 timestamp of last modification to this record.",
       "format": "date-time"
+    },
+    "version": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$(?!\n)",
+      "description": "The dataset version this record was read from, bare semantic version (no leading v), or null."
+    },
+    "source_commit": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{40}$(?!\n)",
+      "description": "The full commit hash of the dataset repository the record was read from, or null."
     }
   },
   "additionalProperties": false

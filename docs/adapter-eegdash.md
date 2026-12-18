@@ -42,6 +42,14 @@ Fields added to neuroschema that have no direct EEGDash source:
 | `signal_summary.recording_duration` | `eeg_json.RecordingDuration` | Extract from sidecar |
 | `signal_summary.channel_type_counts` | Computed from `channel_types` | Count by type |
 
+## Optional Core Record Fields in 0.8.1
+
+| Neuroschema Path | Source | Notes |
+|---|---|---|
+| `signal_summary.channel_names` | `name` column of the recording's `channels.tsv` | Non-empty strings in file order, or `null` when unknown. Readers may compare the array length with `nchans`. The schema accepts the two independently. |
+| `provenance.version` | Dataset version at read time | Bare `MAJOR.MINOR.PATCH`, or `null` when unknown. |
+| `provenance.source_commit` | Dataset repository revision at read time | Full 40-character lowercase hexadecimal commit hash, or `null` when unknown. |
+
 ## EEGDash Extension Fields
 
 Fields specific to the EEGDash dashboard that live in `extensions.eegdash`:

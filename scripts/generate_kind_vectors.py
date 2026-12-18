@@ -58,6 +58,7 @@ PRESET_CHECKS_PATH = ROOT / "views" / "vectors" / "preset-checks.v1.json"
 RECORD_CHECKS_PATH = ROOT / "views" / "vectors" / "record-checks.v1.json"
 SUMMARY_CHECKS_PATH = ROOT / "views" / "vectors" / "summary-checks.v1.json"
 DATASET_EXAMPLE = ROOT / "examples" / "dataset-ds002718-processing.json"
+RECORD_METADATA_EXAMPLE = ROOT / "examples" / "record-quality-axes.json"
 SPEC = "docs/views/generic-kinds.md"
 HISTOGRAM_CONTENT = "content.nemar.histogram.v1.schema.json"
 IC_CLASSES_CONTENT = "content.nemar.ic-classes.v1.schema.json"
@@ -3786,8 +3787,7 @@ ROOT_SCHEMA = "neuroschema.schema.json"
 
 
 def core_verdicts() -> list[tuple[str, str, dict]]:
-    """The root and core patterns of nemarOrg/neuroschema#20, which ended in a
-    bare $ that Python's re lets match before a final newline."""
+    """Root and core patterns, plus channel names and dataset provenance."""
     dataset = {
         "schema_version": "0.6.0",
         "doc_type": "dataset",
@@ -3821,7 +3821,76 @@ def core_verdicts() -> list[tuple[str, str, dict]]:
             "A final newline after a record's dataset, which Python's bare $ let pass.",
             {**record, "dataset": "ds002718\n"},
         ),
+        *record_metadata_verdicts(),
     ]
+
+
+def record_metadata_verdicts() -> list[tuple[str, str, dict]]:
+    example = json.loads(RECORD_METADATA_EXAMPLE.read_text(encoding="utf-8"))
+    record = {key: value for key, value in example.items() if key != "extensions"}
+    version = record["provenance"]["version"]
+    commit = record["provenance"]["source_commit"]
+    cases = [
+        (
+            "core_record_metadata",
+            "Channel names in file order and dataset provenance.",
+            record,
+        ),
+        (
+            "core_record_metadata_null",
+            "A record whose channel names and dataset provenance are unknown.",
+            {
+                **record,
+                "signal_summary": {**record["signal_summary"], "channel_names": None},
+                "provenance": {"version": None, "source_commit": None},
+            },
+        ),
+    ]
+    for group, field, name, covers, value in [
+        (
+            "signal_summary",
+            "channel_names",
+            "empty_name",
+            "An empty channel name.",
+            [""],
+        ),
+        (
+            "provenance",
+            "version",
+            "version_prefix",
+            "A dataset version with a v prefix.",
+            f"v{version}",
+        ),
+        (
+            "provenance",
+            "version",
+            "version_newline",
+            "A dataset version ending in a newline.",
+            f"{version}\n",
+        ),
+        (
+            "provenance",
+            "source_commit",
+            "short_commit",
+            "A 39-character source commit.",
+            commit[:-1],
+        ),
+        (
+            "provenance",
+            "source_commit",
+            "commit_newline",
+            "A source commit ending in a newline.",
+            f"{commit}\n",
+        ),
+    ]:
+        cases.append(
+            (
+                f"core_record_{name}",
+                covers,
+                {**record, group: {**record[group], field: value}},
+            )
+        )
+    return cases
 
 
 def data_quality_verdicts() -> list[tuple[str, str, dict]]:

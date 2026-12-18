@@ -1,9 +1,17 @@
 {
-  "schema_version": "0.8.0",
+  "schema_version": "0.8.1",
   "doc_type": "record",
   "dataset": "xx099999",
   "bids_relpath": "sub-01/eeg/sub-01_task-rest_eeg.edf",
   "modality": "EEG",
+  "signal_summary": {
+    "nchans": 2,
+    "channel_names": ["Fz", "Cz"]
+  },
+  "provenance": {
+    "version": "1.0.0",
+    "source_commit": "0123456789abcdef0123456789abcdef01234567"
+  },
   "extensions": {
     "metadataQuality": {
       "level": "record",
