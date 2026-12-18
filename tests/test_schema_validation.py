@@ -617,11 +617,18 @@ class TestFileValidation:
 class TestRecordMetadata:
     @pytest.fixture
     def record(self):
-        return json.loads((EXAMPLES_DIR / "record-quality-axes.json").read_text())
+        record = json.loads((EXAMPLES_DIR / "record-quality-axes.json").read_text())
+        del record["signal_summary"]["channel_names"]
+        del record["provenance"]["version"]
+        del record["provenance"]["source_commit"]
+        return record
 
     def test_record_metadata_validates(self, record):
         record["signal_summary"]["channel_names"] = ["Fz", "Cz"]
-        record["provenance"]["version"] = "1.2.0"
+        record["provenance"].update(
+            version="1.2.0",
+            source_commit="0123456789abcdef0123456789abcdef01234567",
+        )
         assert validate_document(record) == []
 
     def test_null_record_metadata_validates(self, record):
@@ -637,9 +644,11 @@ class TestRecordMetadata:
         ("group", "field", "value", "suffix", "keyword"),
         [
             ("signal_summary", "channel_names", [""], (0,), "minLength"),
+            ("signal_summary", "channel_names", [1], (0,), "type"),
             ("provenance", "version", "v1.2.0", (), "pattern"),
             ("provenance", "version", "1.2.0\n", (), "pattern"),
             ("provenance", "source_commit", "a" * 39, (), "pattern"),
+            ("provenance", "source_commit", "A" * 40, (), "pattern"),
             ("provenance", "source_commit", "a" * 40 + "\n", (), "pattern"),
         ],
     )
